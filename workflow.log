@@ -1,0 +1,23 @@
+[SPEC_ISSUE] @pm 完成全面資料源審查，發現以下 3 大問題需 @engineer 修正：
+
+問題 1｜景氣信號燈缺少燈號資訊
+現況：`MONITORING_INDICATOR` 只回傳一個數值 (e.g. 21, 42)，前端以折線圖呈現。
+規格要求：國發會景氣對策信號必須顯示「燈號」(紅燈/黃紅燈/綠燈/黃藍燈/藍燈) 對應的顏色標示。
+對策分數對應規則：38~45=紅燈, 32~37=黃紅燈, 23~31=綠燈, 17~22=黃藍燈, 9~16=藍燈
+修正方向：前端 `IndicatorChart` 對 MONITORING_INDICATOR 使用特殊燈號視覺呈現（散點圖每個點依燈號著色），無需修改後端 schema。
+
+問題 2｜各圖表時間軸未對齊
+現況：各指標時間範圍差異懸殊（TAIEX 5 筆、月指標 12 筆、HY_SPREAD 0 筆）。
+修正方向：實作統一時間選擇器（新功能，見下方），讓全體圖表同步依選定範圍請求資料。
+
+問題 3｜HY_SPREAD 資料庫仍為空
+現況：fred_dag.py 尚未成功寫入任何 HY_SPREAD 數據。
+修正方向：手動 Trigger fred_dag 執行一次，確認 FRED API 串接正常。
+
+[SPEC_UPDATED] 新功能需求：加入時間選擇器
+規格：Dashboard 頂部新增統一時間範圍選擇器，選項包含「3M / 6M / 1Y / 3Y」。
+切換後所有圖表同步帶入 start_date 參數請求資料（後端 GET /api/indicators/{id}/data 已支援 ?start_date=YYYY-MM-DD）。
+時間選擇器狀態透過 useState 管理於 App.tsx，向下 props 傳遞給各 IndicatorChart。
+UI 風格需符合深色模式，使用 Vanilla CSS，加入選中狀態的高亮動畫。
+
+請 @engineer 一次處理以上全部 4 個任務，完成後將 [BUILD_COMPLETE_V9] 寫入 workflow.log。
